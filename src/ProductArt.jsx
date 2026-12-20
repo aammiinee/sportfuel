@@ -22,9 +22,9 @@ export default function ProductArt({ product, hero = false }) {
     <g clipPath={g('clip')}>
       <path d="M75 55 H285 V310 H75Z" fill={g('body')}/>
       <path d="M78 143 Q180 153 282 139 L280 252 Q180 267 80 251Z" fill="#151719"/>
-      <path d="M71 230 L274 142 L284 158 L75 253Z" fill={accent} opacity=".9"/>
-      <path d="M75 260 L282 170 L282 175 L76 267Z" fill={accent} opacity=".5"/>
-      <path d="M78 271 L279 185 L279 188 L79 275Z" fill={accent} opacity=".3"/>
+      <path d="M71 232 L274 204 L284 216 L75 250Z" fill={accent} opacity=".9"/>
+      <path d="M75 255 L282 223 L282 227 L76 261Z" fill={accent} opacity=".5"/>
+      <path d="M78 266 L279 235 L279 238 L79 270Z" fill={accent} opacity=".3"/>
       <path d="M92 55 H133 V310 H92Z" fill={g('shine')}/>
       <g fill="#f5f5f0" fontFamily="Impact, Arial Narrow, sans-serif" textAnchor="middle">
         <text x="180" y={bag ? 108 : 139} fontSize="13" letterSpacing="2.5" fontWeight="bold">SPORTFUEL</text>

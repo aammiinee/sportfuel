@@ -12,6 +12,14 @@ const products = [
   {id:6,name:'Créatine Pure',artName:'CREATINE',line:'PURE SERIES',category:'Créatine',flavor:'Nature',size:'500 g',price:289,color:'#75d9dd'}
 ];
 const categories = ['Tous','Protéines','Créatine','Prise de masse','Énergie'];
+const descriptions = {
+  1:'Une protéine de lactosérum au goût vanille pour compléter tes apports quotidiens en protéines.',
+  2:'Une formule de créatine monohydrate au goût neutre, facile à intégrer à ta routine.',
+  3:'Une formule gourmande au chocolat pour compléter tes apports énergétiques.',
+  4:'Une formule pour les séances sportives, au goût fruits rouges.',
+  5:'Une whey au chocolat pour compléter ton alimentation autour de tes entraînements.',
+  6:'Une créatine au goût neutre proposée dans un format de 500 g.'
+};
 const icons = {
   bag:<><path d="M4 8h16l-1 13H5L4 8Z"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/></>,
   search:<><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></>,
@@ -37,12 +45,13 @@ function App(){
   const [query,setQuery]=useState('');
   const [searchOpen,setSearchOpen]=useState(false);
   const [cartOpen,setCartOpen]=useState(false);
+  const [selected,setSelected]=useState(null);
   const [menuOpen,setMenuOpen]=useState(false);
   const [checkout,setCheckout]=useState(false);
   const [sent,setSent]=useState(false);
   const [cart,setCart]=useState(()=>{try{return JSON.parse(localStorage.getItem('sportfuel-cart'))||{}}catch{return {}}});
   useEffect(()=>{localStorage.setItem('sportfuel-cart',JSON.stringify(cart))},[cart]);
-  useEffect(()=>{const onKey=e=>{if(e.key==='Escape'){setCartOpen(false);setSearchOpen(false);setMenuOpen(false)}};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey)},[]);
+  useEffect(()=>{const onKey=e=>{if(e.key==='Escape'){setCartOpen(false);setSelected(null);setSearchOpen(false);setMenuOpen(false)}};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey)},[]);
   const items=products.filter(p=>cart[p.id]>0);
   const count=items.reduce((n,p)=>n+cart[p.id],0);
   const total=items.reduce((n,p)=>n+p.price*cart[p.id],0);
@@ -85,7 +94,7 @@ function App(){
         </div>
         <div className="hero-index"><strong>0{slide+1}</strong><div className="slide-controls">{slides.map((s,i)=><button key={i} aria-label={'Diapositive '+(i+1)} aria-current={slide===i?'true':undefined} className={slide===i?'selected':''} onClick={()=>setSlide(i)}/>)}</div> 04</div>
       </section>
-      <section className="benefits" id="avantages">
+      <section className="benefits">
         <div><Icon name="shield" size={25}/><span><b>Qualité sélectionnée</b><small>Des produits pour les sportifs</small></span></div>
         <div><Icon name="truck" size={27}/><span><b>Livraison au Maroc</b><small>Offerte dès 600 DH</small></span></div>
         <div><Icon name="bolt" size={25}/><span><b>Pour tes objectifs</b><small>Force, énergie et récupération</small></span></div>
@@ -95,16 +104,27 @@ function App(){
         <div className="filters">{categories.map(c=><button key={c} className={category===c?'active':''} onClick={()=>{setCategory(c);setQuery('')}}>{c}</button>)}</div>
         {query&&<p className="query">Résultats pour « {query} » <button onClick={()=>setQuery('')}>Effacer</button></p>}
         <div className="product-grid">{shown.map(p=><article className="product-card" key={p.id}>
-          <div className="product-image" style={{'--accent':p.color}}>
+          <button className="product-image" aria-label={'Voir '+p.name} onClick={()=>setSelected(p)} style={{'--accent':p.color}}>
             {p.tag&&<span className="tag">{p.tag}</span>}
             <ProductArt product={p}/>
-          </div>
-          <div className="product-info"><div className="product-category">{p.category} · {p.size}</div><h3>{p.name}</h3><div className="product-bottom"><strong>{p.price} <small>DH</small></strong><button aria-label={'Ajouter '+p.name+' au panier'} className="add" onClick={()=>{change(p.id,1);openCart()}}><Icon name="plus" size={19}/></button></div></div>
+          </button>
+          <div className="product-info"><div className="product-category">{p.category} · {p.size}</div><h3><button className="product-title" onClick={()=>setSelected(p)}>{p.name}</button></h3><div className="product-bottom"><strong>{p.price} <small>DH</small></strong><button aria-label={'Ajouter '+p.name+' au panier'} className="add" onClick={()=>{change(p.id,1);openCart()}}><Icon name="plus" size={19}/></button></div></div>
         </article>)}</div>
         {!shown.length&&<p className="empty">Aucun produit trouvé. Essaie une autre recherche.</p>}
       </section>
+      <section className="about-section" id="avantages">
+        <div className="about-inner">
+          <div><div className="eyebrow"><span/> L’UNIVERS SPORTFUEL</div><h2>Une boutique pensée<br/>pour les sportifs.</h2></div>
+          <div><p>Explore une sélection de protéines, créatines et produits pour l’entraînement. Consulte chaque fiche pour découvrir les formats et saveurs.</p><button className="primary" onClick={()=>browse()}>Explorer le catalogue <Icon name="arrow"/></button></div>
+        </div>
+      </section>
     </main>
     <footer><a className="brand" href="#"><span className="brand-mark"><Icon name="bolt" size={22}/></span>SPORT<span className="brand-accent">FUEL</span></a><span>Nutrition sportive · Maroc</span></footer>
+    {selected&&<div className="overlay detail-overlay" onClick={()=>setSelected(null)}><section className="detail" role="dialog" aria-modal="true" aria-label={selected.name} onClick={e=>e.stopPropagation()}>
+      <button className="detail-close icon-btn" aria-label="Fermer la fiche" onClick={()=>setSelected(null)}><Icon name="close"/></button>
+      <div className="detail-art" style={{'--accent':selected.color}}><ProductArt product={selected}/></div>
+      <div className="detail-copy"><div className="kicker"><span/> {selected.category.toUpperCase()}</div><h2>{selected.name}</h2><p>{descriptions[selected.id]}</p><div className="detail-facts"><span>Format <b>{selected.size}</b></span><span>Saveur <b>{selected.flavor}</b></span></div><strong className="detail-price">{selected.price} DH</strong><button className="primary" onClick={()=>{change(selected.id,1);setSelected(null);openCart()}}>Ajouter au panier <Icon name="bag"/></button></div>
+    </section></div>}
     {cartOpen&&<div className="overlay" onClick={()=>setCartOpen(false)}><aside className="drawer" role="dialog" aria-modal="true" aria-label="Panier" onClick={e=>e.stopPropagation()}>
       <div className="drawer-head"><h2>{checkout?'Commande':'Ton panier'}</h2><button className="icon-btn" aria-label="Fermer" onClick={()=>setCartOpen(false)}><Icon name="close"/></button></div>
       {sent?<div className="empty">Demande préparée. Tu peux la retrouver dans ton application de messagerie.</div>:checkout?<form className="checkout" onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);const message='Commande SportFuel\n'+items.map(p=>p.name+' × '+cart[p.id]).join('\n')+'\nTotal : '+total+' DH\nNom : '+f.get('name')+'\nTéléphone : '+f.get('phone')+'\nAdresse : '+f.get('address');window.location.href='mailto:?subject='+encodeURIComponent('Commande SportFuel')+'&body='+encodeURIComponent(message);setSent(true)}}>
